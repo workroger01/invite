@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Roger & Suelen · 15.01.2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --fuchsia-dark: #4a0728;
+      --fuchsia-main: #c2185b;
+      --fuchsia-bright: #e91e63;
+      --fuchsia-soft: #fce4ec;
+      --gold-accent: #f8bbd0;
+      --text-light: #fff8fb;
+      --glass-bg: rgba(74, 7, 40, 0.45);
+      --glass-border: rgba(255, 255, 255, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #2d0418 0%, #14020b 100%);
+      color: var(--text-light);
+      font-family: 'Montserrat', sans-serif;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Container estilo Stories: tela cheia no mobile, moldura elegante no PC */
+    .story-frame {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 460px;
+      background: linear-gradient(160deg, #6a0d3a 0%, #3d0520 55%, #220211 100%);
+      overflow: hidden;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75);
+      outline: none;
+    }
+
+    @media (min-width: 540px) {
+      .story-frame {
+        height: 92dvh;
+        max-height: 840px;
+        border-radius: 28px;
+        border: 1px solid var(--glass-border);
+      }
+    }
+
+    /* Partículas / brilho de fundo animado */
+    .bg-glow {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(233, 30, 99, 0.42) 0%, transparent 70%);
+      filter: blur(25px);
+      animation: floatGlow 9s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-glow.top { top: -80px; right: -80px; }
+    .bg-glow.bottom { bottom: -90px; left: -80px; animation-delay: -4s; }
+
+    @keyframes floatGlow {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-25px, 30px) scale(1.18); }
+    }
+
+    /* Barrinhas de progresso no topo */
+    .progress-bar-container {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .progress-segment {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #ffffff;
+      border-radius: 99px;
+    }
+
+    /* Slides */
+    .slides {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 64px 28px 42px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.04);
+      transition: opacity 0.65s ease, transform 0.8s ease, visibility 0.65s;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+    }
+
+    /* Animação escalonada de entrada (inclusive no primeiro carregamento) */
+    @keyframes slideElementEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .slide .anim {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    .slide.active.entering .anim {
+      animation: slideElementEnter 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .slide.active.entering .d1 { animation-delay: 0.15s; }
+    .slide.active.entering .d2 { animation-delay: 0.35s; }
+    .slide.active.entering .d3 { animation-delay: 0.55s; }
+    .slide.active.entering .d4 { animation-delay: 0.75s; }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold-accent);
+      margin-bottom: 14px;
+    }
+
+    h1, h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      line-height: 1.08;
+    }
+
+    h1 {
+      font-size: clamp(2.8rem, 9vw, 3.6rem);
+      margin-bottom: 12px;
+    }
+
+    h1 span {
+      display: block;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 2.1rem;
+      color: var(--gold-accent);
+      margin: 2px 0;
+    }
+
+    h2 {
+      font-size: clamp(2.2rem, 7vw, 2.7rem);
+      margin-bottom: 16px;
+    }
+
+    p.lead {
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: rgba(255, 248, 251, 0.88);
+      max-width: 330px;
+    }
+
+    .divider {
+      width: 56px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-accent), transparent);
+      margin: 20px auto;
+    }
+
+    /* Card translúcido */
+    .glass-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 22px 20px;
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .date-badge {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #fff;
+    }
+
+    .sub-info {
+      font-size: 0.85rem;
+      color: var(--gold-accent);
+      margin-top: 6px;
+    }
+
+    /* Contagem regressiva */
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-top: 18px;
+    }
+
+    .cd-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 12px 4px;
+    }
+
+    .cd-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .cd-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold-accent);
+    }
+
+    /* Botões interativos (ficam acima das zonas de toque) */
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      margin-top: 20px;
+      position: relative;
+      z-index: 30;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ec407a 0%, #ad1457 100%);
+      color: #fff;
+      box-shadow: 0 10px 25px rgba(233, 30, 99, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(6px);
+    }
+
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.18); }
+
+    /* Áreas invisíveis de toque (esquerda volta, direita avança) */
+    .tap-zone {
+      position: absolute;
+      top: 40px;
+      bottom: 0;
+      width: 32%;
+      z-index: 15;
+      cursor: pointer;
+    }
+    .tap-left { left: 0; }
+    .tap-right { right: 0; }
+
+    .tap-hint {
+      position: absolute;
+      bottom: 16px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+      z-index: 10;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="story-frame" id="storyFrame" tabindex="0">
+    <div class="bg-glow top"></div>
+    <div class="bg-glow bottom"></div>
+
+    <!-- Barrinhas de progresso -->
+    <div class="progress-bar-container" id="progressContainer"></div>
+
+    <!-- Zonas de toque lateral -->
+    <div class="tap-zone tap-left" id="tapPrev" title="Anterior"></div>
+    <div class="tap-zone tap-right" id="tapNext" title="Próximo"></div>
+
+    <div class="slides" id="slidesContainer">
+
+      <!-- SLIDE 1: CAPA -->
+      <section class="slide active" data-duration="6500">
+        <span class="eyebrow anim d1">Save the Date · Nosso Casamento</span>
+        <h1 class="anim d2">Roger <span>&amp;</span> Suelen</h1>
+        <div class="divider anim d3"></div>
+        <p class="lead anim d3">Com muita alegria, convidamos você para celebrar o início da nossa nova vida juntos.</p>
+        <div class="glass-card anim d4">
+          <div class="date-badge">15 · 01 · 2027</div>
+          <div class="sub-info">Salvador · Bahia</div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: CONTAGEM REGRESSIVA -->
+      <section class="slide" data-duration="7000">
+        <span class="eyebrow anim d1">Falta pouco para o grande dia</span>
+        <h2 class="anim d2">Contagem Regressiva</h2>
+        <p class="lead anim d3">Cada segundo nos aproxima do nosso “sim” diante de quem mais amamos.</p>
+        <div class="countdown anim d4">
+          <div class="cd-box"><span class="cd-num" id="cd-days">00</span><span class="cd-label">Dias</span></div>
+          <div class="cd-box"><span class="cd-num" id="cd-hours">00</span><span class="cd-label">Horas</span></div>
+          <div class="cd-box"><span class="cd-num" id="cd-mins">00</span><span class="cd-label">Min</span></div>
+          <div class="cd-box"><span class="cd-num" id="cd-secs">00</span><span class="cd-label">Seg</span></div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: CERIMÔNIA & LOCAL -->
+      <section class="slide" data-duration="7500">
+        <span class="eyebrow anim d1">Quando &amp; Onde</span>
+        <h2 class="anim d2">Cerimônia</h2>
+        <div class="glass-card anim d3">
+          <div class="date-badge" style="font-size: 1.5rem;">Sexta · 17h30</div>
+          <div class="divider" style="margin: 14px auto;"></div>
+          <p class="lead" style="font-size: 0.9rem;">Salão do Reino das Testemunhas de Jeová<br>Cajazeiras X<br><span style="color: var(--gold-accent); font-size: 0.82rem;">Rua Ministro Apolônio Sales, 416</span></p>
+        </div>
+        <div class="btn-group anim d4">
+          <a id="linkMapa" href="#" target="_blank" rel="noopener" class="btn btn-secondary">📍 Ver Local no Mapa</a>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: RSVP & LISTA DE PRESENTES -->
+      <section class="slide" data-duration="12000">
+        <span class="eyebrow anim d1">Sua presença é essencial</span>
+        <h2 class="anim d2">Confirmação &amp; Presentes</h2>
+        <p class="lead anim d3">Confirme sua presença abaixo e, se desejar nos presentear, acesse nossa lista oficial:</p>
+        <div class="btn-group anim d4">
+          <a id="linkRsvp" href="#" target="_blank" rel="noopener" class="btn btn-primary">💌 Confirmar Presença</a>
+          <a id="linkPresentes" href="#" target="_blank" rel="noopener" class="btn btn-secondary">🎁 Lista de Presentes</a>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="tap-hint">Toque nas laterais ou use ← → para navegar</div>
+  </div>
+
+  <script>
+    // ============================================================
+    // CONFIGURAÇÃO RÁPIDA (EDITE AQUI OS SEUS LINKS E DATA)
+    // ============================================================
+    const CONFIG = {
+      dataCasamento: "2027-01-15T17:30:00-03:00",
+      urlConfirmacaoPresenca: "https://sites.wedy.com/roger-fontes-suelen-ribeiro/confirmacao-de-presenca",
+      urlListaPresentes: "https://sites.wedy.com/roger-fontes-suelen-ribeiro/lista-de-presentes",
+      urlGoogleMaps: "https://maps.app.goo.gl/TwPRQGuHrmoH4Rry7"
+    };
+
+    // Aplica os links nos botões
+    document.getElementById("linkRsvp").href = CONFIG.urlConfirmacaoPresenca;
+    document.getElementById("linkPresentes").href = CONFIG.urlListaPresentes;
+    document.getElementById("linkMapa").href = CONFIG.urlGoogleMaps;
+
+    // Lógica dos Stories
+    const storyFrame = document.getElementById("storyFrame");
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const progressContainer = document.getElementById("progressContainer");
+    let current = 0;
+    let timer = null;
+    let startTime = null;
+    let animFrame = null;
+
+    // Cria as barrinhas
+    slides.forEach(() => {
+      const seg = document.createElement("div");
+      seg.className = "progress-segment";
+      seg.innerHTML = '<div class="progress-fill"></div>';
+      progressContainer.appendChild(seg);
+    });
+    const fills = Array.from(document.querySelectorAll(".progress-fill"));
+
+    function showSlide(index) {
+      cancelAnimationFrame(animFrame);
+      clearTimeout(timer);
+
+      current = (index + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        s.classList.remove("active", "entering");
+        if (i === current) {
+          s.classList.add("active");
+          void s.offsetWidth;
+          requestAnimationFrame(() => s.classList.add("entering"));
+        }
+      });
+
+      fills.forEach((fill, i) => {
+        fill.style.width = i < current ? "100%" : "0%";
+      });
+
+      const duration = parseInt(slides[current].dataset.duration || "6000", 10);
+      startTime = performance.now();
+
+      function tick(now) {
+        const elapsed = now - startTime;
+        const pct = Math.min((elapsed / duration) * 100, 100);
+        fills[current].style.width = pct + "%";
+        if (pct < 100) {
+          animFrame = requestAnimationFrame(tick);
+        } else {
+          showSlide(current + 1);
+        }
+      }
+      animFrame = requestAnimationFrame(tick);
+    }
+
+    document.getElementById("tapNext").addEventListener("click", () => {
+      storyFrame.focus({ preventScroll: true });
+      showSlide(current + 1);
+    });
+    document.getElementById("tapPrev").addEventListener("click", () => {
+      storyFrame.focus({ preventScroll: true });
+      showSlide(current - 1);
+    });
+
+    // Suporte a teclado no PC
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") showSlide(current + 1);
+      if (e.key === "ArrowLeft") showSlide(current - 1);
+    });
+
+    // Contagem Regressiva
+    const targetDate = new Date(CONFIG.dataCasamento).getTime();
+    function updateCountdown() {
+      const diff = Math.max(targetDate - Date.now(), 0);
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("cd-days").textContent = String(d).padStart(2, "0");
+      document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cd-mins").textContent = String(m).padStart(2, "0");
+      document.getElementById("cd-secs").textContent = String(s).padStart(2, "0");
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Inicia
+    showSlide(0);
+    storyFrame.focus({ preventScroll: true });
+  </script>
+</body>
+</html>
