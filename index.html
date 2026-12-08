@@ -96,7 +96,7 @@
       width: 270px;
       height: 185px;
       border-radius: 18px;
-      background: linear-gradient(145deg, #9c1456 0%, #590830 100%);
+      background: linear-gradient(145deg, #fbfbfb 0%, #7d7d7d 100%);
       border: 1px solid rgba(255, 215, 233, 0.35);
       box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
       display: flex;
@@ -112,7 +112,7 @@
       left: 0;
       right: 0;
       height: 105px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(120, 10, 62, 0.45) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgb(255 255 255 / 45%) 100%);
       clip-path: polygon(0 0, 100% 0, 50% 100%);
       border-bottom: 1px solid rgba(255, 215, 233, 0.25);
     }
@@ -676,7 +676,7 @@
           <span class="eyebrow anim d1">Quando &amp; Onde</span>
           <h2 class="anim d2">Cerimônia</h2>
           <div class="glass-card anim d3">
-            <div class="date-badge" style="font-size: 1.55rem;">Sexta · 17h30</div>
+            <div class="date-badge" style="font-size: 1.55rem;">Sexta · 18h00</div>
             <div class="ornament" style="margin: 12px auto;">local</div>
             <p class="lead" style="font-size: 0.9rem; max-width: none;">
               Salão do Reino das Testemunhas de Jeová<br>
@@ -707,6 +707,25 @@
         <div class="placeholder-badge">📷 Placeholder Foto 5 — adicione sua foto no CONFIG</div>
       </section>
 
+      <!-- SLIDE: MAIS INFORMAÇÕES / SITE OFICIAL -->
+      <section class="slide" data-duration="9000" data-photo-key="info" data-photo-label="Placeholder Foto 6 · Mais Informações">
+        <div class="slide-bg is-placeholder"></div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content">
+          <span class="eyebrow anim d1">Tudo em um só lugar</span>
+          <h2 class="anim d2">Mais Informações</h2>
+          <div class="glass-card anim d3">
+            <p class="lead" style="font-size: 0.92rem; max-width: none;">
+              Preparamos um cantinho especial com dicas de traje, nossa história completa e recados importantes para o grande dia.
+            </p>
+          </div>
+          <div class="btn-group anim d4">
+            <a id="linkSiteCasamento" href="#" target="_blank" rel="noopener" class="btn btn-primary">✨ Saber Mais no Site</a>
+          </div>
+        </div>
+        <div class="placeholder-badge">📷 Placeholder Foto 6 — adicione sua foto no CONFIG</div>
+      </section>
+
     </div>
 
     <div class="tap-hint">Toque nas laterais ou use ← → para navegar</div>
@@ -723,6 +742,7 @@
       urlConfirmacaoPresenca: "https://sites.wedy.com/roger-fontes-suelen-ribeiro/confirmacao-de-presenca",
       urlListaPresentes: "https://sites.wedy.com/roger-fontes-suelen-ribeiro/lista-de-presentes",
       urlGoogleMaps: "https://maps.app.goo.gl/TwPRQGuHrmoH4Rry7",
+      urlSiteCasamento: "https://sites.wedy.com/roger-fontes-suelen-ribeiro",
 
       // Coloque aqui o caminho/URL de um MP3 (ex: "musica.mp3" na mesma pasta do GitHub Pages)
       musicaUrl: "media/1.mp3",
@@ -733,14 +753,21 @@
         historia: "media/2.jpg",
         contagem: "media/3.jpg",
         cerimonia: "media/4.jpg",
-        rsvp: "media/5.jpg"
+        rsvp: "media/5.jpg",
+        info: "media/6.jpg"
       }
     };
 
     // Aplica links
-    document.getElementById("linkRsvp").href = CONFIG.urlConfirmacaoPresenca;
-    document.getElementById("linkPresentes").href = CONFIG.urlListaPresentes;
-    document.getElementById("linkMapa").href = CONFIG.urlGoogleMaps;
+    const linkRsvp = document.getElementById("linkRsvp");
+    const linkPresentes = document.getElementById("linkPresentes");
+    const linkMapa = document.getElementById("linkMapa");
+    const linkSiteCasamento = document.getElementById("linkSiteCasamento");
+
+    if (linkRsvp) linkRsvp.href = CONFIG.urlConfirmacaoPresenca;
+    if (linkPresentes) linkPresentes.href = CONFIG.urlListaPresentes;
+    if (linkMapa) linkMapa.href = CONFIG.urlGoogleMaps;
+    if (linkSiteCasamento) linkSiteCasamento.href = CONFIG.urlSiteCasamento;
 
     // Aplica fotos quando configuradas; mantém placeholder caso vazio
     document.querySelectorAll(".slide").forEach((slide) => {
@@ -749,7 +776,7 @@
       const badge = slide.querySelector(".placeholder-badge");
       const url = (CONFIG.fotos[key] || "").trim();
 
-      if (url) {
+      if (url && bg) {
         const img = new Image();
         img.onload = () => {
           bg.style.backgroundImage = `url("${url}")`;
@@ -816,7 +843,7 @@
       particlesContainer.appendChild(p);
     }
 
-    // Lógica dos Stories
+    // Lógica dos Stories + Pausar ao segurar
     const storyFrame = document.getElementById("storyFrame");
     const slides = Array.from(document.querySelectorAll(".slide"));
     const progressContainer = document.getElementById("progressContainer");
@@ -824,6 +851,12 @@
     let startTime = null;
     let animFrame = null;
     let paused = true;
+
+    let holdPaused = false;
+    let holdElapsed = 0;
+    let pointerDownAt = 0;
+    let pointerMoved = false;
+    const HOLD_THRESHOLD_MS = 220;
 
     slides.forEach(() => {
       const seg = document.createElement("div");
@@ -833,8 +866,34 @@
     });
     const fills = Array.from(document.querySelectorAll(".progress-fill"));
 
+    function startSlideTimer(fromElapsed = 0) {
+      cancelAnimationFrame(animFrame);
+      if (paused || holdPaused) return;
+
+      const duration = parseInt(slides[current].dataset.duration || "7000", 10);
+      holdElapsed = fromElapsed;
+      startTime = performance.now() - fromElapsed;
+
+      function tick(now) {
+        if (paused || holdPaused) return;
+        const elapsed = now - startTime;
+        holdElapsed = elapsed;
+        const pct = Math.min((elapsed / duration) * 100, 100);
+        fills[current].style.width = pct + "%";
+        if (pct < 100) {
+          animFrame = requestAnimationFrame(tick);
+        } else {
+          holdElapsed = 0;
+          showSlide(current + 1, true);
+        }
+      }
+      animFrame = requestAnimationFrame(tick);
+    }
+
     function showSlide(index, shouldStartProgress = true) {
       cancelAnimationFrame(animFrame);
+      holdPaused = false;
+      holdElapsed = 0;
 
       current = (index + slides.length) % slides.length;
       slides.forEach((s, i) => {
@@ -851,22 +910,24 @@
       });
 
       if (!shouldStartProgress || paused) return;
+      startSlideTimer(0);
+    }
 
-      const duration = parseInt(slides[current].dataset.duration || "7000", 10);
-      startTime = performance.now();
-
-      function tick(now) {
-        if (paused) return;
-        const elapsed = now - startTime;
-        const pct = Math.min((elapsed / duration) * 100, 100);
-        fills[current].style.width = pct + "%";
-        if (pct < 100) {
-          animFrame = requestAnimationFrame(tick);
-        } else {
-          showSlide(current + 1, true);
-        }
+    function pauseByHold() {
+      if (paused || holdPaused) return;
+      holdPaused = true;
+      cancelAnimationFrame(animFrame);
+      if (startTime !== null) {
+        holdElapsed = Math.max(0, performance.now() - startTime);
       }
-      animFrame = requestAnimationFrame(tick);
+    }
+
+    function resumeByHold() {
+      if (!holdPaused) return;
+      holdPaused = false;
+      if (!paused) {
+        startSlideTimer(holdElapsed);
+      }
     }
 
     // Abrir envelope
@@ -874,23 +935,48 @@
     document.getElementById("openInviteBtn").addEventListener("click", () => {
       splashEnvelope.classList.add("opened");
       paused = false;
+      holdPaused = false;
       storyFrame.focus({ preventScroll: true });
       showSlide(0, true);
       if (CONFIG.musicaUrl) toggleMusic(true);
     });
 
-    document.getElementById("tapNext").addEventListener("click", () => {
+    // Eventos de segurar / tocar no frame
+    storyFrame.addEventListener("pointerdown", (e) => {
       if (paused) return;
-      storyFrame.focus({ preventScroll: true });
-      showSlide(current + 1, true);
+      if (e.target.closest("a, button")) return;
+
+      pointerDownAt = performance.now();
+      pointerMoved = false;
+      pauseByHold();
     });
 
-    document.getElementById("tapPrev").addEventListener("click", () => {
-      if (paused) return;
-      storyFrame.focus({ preventScroll: true });
-      showSlide(current - 1, true);
+    storyFrame.addEventListener("pointermove", () => {
+      if (!holdPaused) return;
+      pointerMoved = true;
     });
 
+    function handlePointerRelease(e) {
+      if (!holdPaused) return;
+      const heldDuration = performance.now() - pointerDownAt;
+      resumeByHold();
+
+      if (!pointerMoved && heldDuration < HOLD_THRESHOLD_MS) {
+        if (e.target.closest("#tapNext")) {
+          storyFrame.focus({ preventScroll: true });
+          showSlide(current + 1, true);
+        } else if (e.target.closest("#tapPrev")) {
+          storyFrame.focus({ preventScroll: true });
+          showSlide(current - 1, true);
+        }
+      }
+    }
+
+    storyFrame.addEventListener("pointerup", handlePointerRelease);
+    storyFrame.addEventListener("pointercancel", resumeByHold);
+    storyFrame.addEventListener("pointerleave", resumeByHold);
+
+    // Navegação via teclado
     document.addEventListener("keydown", (e) => {
       if (paused) return;
       if (e.key === "ArrowRight" || e.key === " ") {
