@@ -9,6 +9,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
   <meta name="robots" content="noindex">
+  <!-- Open Graph / WhatsApp -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://convite.iloveusuh.com.br/" />
+  <meta property="og:title" content="Roger &amp; Suelen · Nosso Casamento" />
+  <meta property="og:description" content="Com muita alegria, convidamos você para celebrar o início da nossa nova vida juntos." />
+  <meta property="og:image" content="https://convite.iloveusuh.com.br/media/thumb.jpg" />
+  <meta property="og:image:secure_url" content="https://convite.iloveusuh.com.br/media/thumb.jpg" />
   <style>
     :root {
       --bg-deep: #14020b;
@@ -113,21 +120,25 @@
     .wax-seal {
       position: relative;
       z-index: 2;
-      width: 62px;
-      height: 62px;
+      width: 74px;
+      height: 74px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #ff5c93, #ad1457 75%);
+      background: radial-gradient(circle at 30% 30%, #d14c79, #8f0f47 75%);
       border: 2px solid rgba(255, 228, 240, 0.65);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.45rem;
-      font-weight: 700;
-      font-style: italic;
-      color: #fff;
+      overflow: hidden;
+      padding: 6px;
       animation: pulseSeal 2.4s ease-in-out infinite;
+    }
+
+    .wax-seal img {
+      width: 150%;
+      height: 150%;
+      object-fit: contain;
+      border-radius: 50%;
     }
 
     @keyframes pulseSeal {
@@ -575,7 +586,9 @@
       </div>
       <div class="envelope-card">
         <div class="envelope-flap"></div>
-        <div class="wax-seal">R&amp;S</div>
+        <div class="wax-seal">
+          <img src="media/selo.png" alt="Monograma Roger & Suelen" />
+        </div>
       </div>
       <button class="open-btn" id="openInviteBtn" type="button">✨ Abrir Convite</button>
     </div>
